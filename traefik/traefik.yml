@@ -1,0 +1,17 @@
+# This is the main Traefik configuration file.
+# Think of it as startup settings.
+api:
+  # Keep the Traefik dashboard/API disabled for this basic setup.
+  insecure: false
+
+entryPoints:
+  web:
+    # Traefik listens for HTTP traffic on port 80.
+    address: ":80"
+
+providers:
+  file:
+    # Load routing rules from the dynamic.yml file.
+    filename: /etc/traefik/dynamic.yml
+    # Reload automatically when that file changes.
+    watch: true

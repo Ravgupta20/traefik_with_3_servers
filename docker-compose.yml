@@ -1,0 +1,20 @@
+services:
+  traefik:
+    # We run only Traefik in Docker.
+    # Your Node apps run directly on your computer (not in containers).
+    image: traefik:v3.6
+    command:
+      # Tell Traefik to read its main settings from this file.
+      - "--configFile=/etc/traefik/traefik.yml"
+      # Create an HTTP entrypoint on port 80 inside the container.
+      - "--entrypoints.web.address=:80"
+    ports:
+      # Map host port 80 to container port 80.
+      # This is why requests to http://localhost reach Traefik.
+      - "80:80"
+    volumes:
+      # Mount the main Traefik config file as read-only.
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      # Mount the routing file as read-only.
+      # This file decides which hostname goes to which app port.
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro

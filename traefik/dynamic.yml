@@ -1,0 +1,44 @@
+# This file maps incoming hostnames to your local Node apps.
+# Flow: browser -> Traefik (port 80) -> local app port.
+http:
+  routers:
+    node1-router:
+      entryPoints:
+        - web
+      # If URL host is localhost or node1.localhost, send to app 1.
+      rule: Host(`localhost`) || Host(`node1.localhost`)
+      service: node1-svc
+
+    node2-router:
+      entryPoints:
+        - web
+      # If URL host is node2.localhost, send to app 2.
+      rule: Host(`node2.localhost`)
+      service: node2-svc
+
+    node3-router:
+      entryPoints:
+        - web
+      # If URL host is node3.localhost, send to app 3.
+      rule: Host(`node3.localhost`)
+      service: node3-svc
+
+  services:
+    node1-svc:
+      loadBalancer:
+        servers:
+          # Traefik runs in Docker, so it uses host.docker.internal
+          # to reach apps running on your computer.
+          - url: http://host.docker.internal:3001
+
+    node2-svc:
+      loadBalancer:
+        servers:
+          # Node app 2 is expected on local port 3002.
+          - url: http://host.docker.internal:3002
+
+    node3-svc:
+      loadBalancer:
+        servers:
+          # Node app 3 is expected on local port 3003.
+          - url: http://host.docker.internal:3003
