@@ -1,5 +1,98 @@
 # Traefik + 3 Local Node Apps (Windows Beginner Guide)
 
+## What is Traefik?
+
+**Traefik** is a modern, open-source **reverse proxy** and **load balancer** designed to sit in front of your services and route incoming traffic to the right backend based on rules you define (hostnames, paths, headers, etc.).
+
+Think of it as a smart traffic controller: instead of your users needing to know which port or server handles each service, Traefik handles all of that for them automatically. You define clean, readable URLs — Traefik does the rest.
+
+### Key things Traefik can help you do
+
+- **Reverse proxy** — hide backend ports/servers behind a single entry point
+- **Host-based routing** — send `api.example.com` to one app and `app.example.com` to another
+- **Path-based routing** — send `/api/*` to a backend and `/dashboard/*` to another
+- **Load balancing** — spread traffic across multiple instances of the same service
+- **Automatic TLS / HTTPS** — obtain and renew Let's Encrypt certificates automatically
+- **Dynamic configuration** — update routing rules without restarting Traefik
+
+---
+
+### How a Reverse Proxy Works
+
+Without a reverse proxy, clients must know the exact address and port of every service:
+
+```
+Client → http://myserver:3001   (App 1)
+Client → http://myserver:3002   (App 2)
+Client → http://myserver:3003   (App 3)
+```
+
+With Traefik acting as a reverse proxy, all traffic enters on one port (80) and Traefik routes it:
+
+```
+Client → http://node1.localhost → Traefik → App 1 (:3001)
+Client → http://node2.localhost → Traefik → App 2 (:3002)
+Client → http://node3.localhost → Traefik → App 3 (:3003)
+```
+
+---
+
+### Traefik Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Your Machine                         │
+│                                                             │
+│   Browser / Client                                          │
+│        │                                                    │
+│        │  HTTP request (port 80)                            │
+│        ▼                                                    │
+│  ┌───────────┐   EntryPoint (:80)                           │
+│  │  Traefik  │──────────────────────────────────────────┐   │
+│  │ (Docker)  │                                          │   │
+│  └───────────┘                                          │   │
+│        │                                                │   │
+│        │  Matches hostname rule in dynamic.yml          │   │
+│        │                                                │   │
+│   ┌────▼─────┐    ┌──────────┐   ┌──────────┐           │   │
+│   │  Router  │──▶│ Service  │──▶│ Backend  │           │   │
+│   │ (rules)  │    │  (URL)   │   │ (Node app│           │   │
+│   └──────────┘    └──────────┘   │  on host)│           │   │
+│                                  └──────────┘           │   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Request Routing Flow
+
+```
+                        Incoming Request
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │  Traefik EntryPoint  │
+                    │      port :80        │
+                    └────────┬────────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │  Which hostname?      │
+                  └────┬────────┬────────┘
+                       │        │
+          ┌────────────▼──┐  ┌──▼────────────┐
+          │ node1.localhost│  │ node2.localhost│  ...
+          └───────┬────────┘  └───────┬────────┘
+                  │                   │
+                  ▼                   ▼
+          ┌──────────────┐   ┌──────────────┐
+          │  Node App 1  │   │  Node App 2  │
+          │  :3001       │   │  :3002       │
+          └──────────────┘   └──────────────┘
+```
+
+---
+
 This project shows how to use Traefik as a reverse proxy on Windows.
 
 Important: only Traefik runs in Docker.
